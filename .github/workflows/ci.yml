@@ -1,0 +1,35 @@
+name: Story Spoiler - Automated API Checks
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_VERSION: '10.0.x'
+
+jobs:
+  story-spoiler-validation:
+    name: Validate Story Spoiler API Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get the latest repository code
+        uses: actions/checkout@v5
+
+      - name: Prepare .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore project dependencies
+        run: dotnet restore
+
+      - name: Build Story Spoiler solution
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Execute NUnit API test suite
+        run: dotnet test --configuration Release --no-build --verbosity normal
